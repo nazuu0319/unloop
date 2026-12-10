@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   publish:
@@ -19,10 +20,10 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python publish.py
-      - name: Commit and push
-        run: |
-          git config user.name "UNLOOP Bot"
-          git config user.email "bot@unloop.local"
-          git add issues*.json
-          git diff --staged --quiet || git commit -m "Publish new issue"
-          git push
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: draft/daily-issue
+          delete-branch: true
+          title: "[검토 요청] UNLOOP 정기 발행 새 호"
+          body: "AI가 새 호 초안을 작성했습니다. 아래 Vercel 미리보기 링크에서 확인 후 마음에 들면 **Merge pull request**를 눌러 발행하세요."
