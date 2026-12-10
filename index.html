@@ -22,6 +22,7 @@
       --accent-soft: #e8f0fe;
       --takeaway-bg: #f8faff;
       --shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      --overlay: rgba(255, 255, 255, 0.92);
     }
     [data-theme="dark"] {
       --bg: #131314;
@@ -35,16 +36,84 @@
       --accent-soft: rgba(138, 180, 248, 0.14);
       --takeaway-bg: #242629;
       --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      --overlay: rgba(19, 19, 20, 0.94);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Hiragino Sans", "PingFang SC", sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.7;
       transition: background 0.2s, color 0.2s;
       -webkit-font-smoothing: antialiased;
     }
+
+    /* First-Visit Language Gate */
+    .lang-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: var(--overlay);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: opacity 0.25s ease;
+    }
+    .lang-gate.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .lang-gate-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+    }
+    .lang-gate-logo {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+    }
+    .lang-gate-logo span { color: var(--accent); }
+    .lang-gate-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+    .lang-gate-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .lang-gate-btn {
+      padding: 16px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .lang-gate-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .lang-gate-btn .native { font-size: 15px; font-weight: 700; }
+    .lang-gate-btn .code { font-size: 11px; color: var(--text-muted); }
+
     .layout {
       display: grid;
       grid-template-columns: 280px 1fr;
@@ -56,7 +125,7 @@
       padding: 24px 18px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
       position: sticky;
       top: 0;
       height: 100vh;
@@ -79,6 +148,31 @@
       color: var(--text-muted);
       margin-top: 6px;
       letter-spacing: 0.01em;
+    }
+    .lang-switcher {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .lang-pill {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 0;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .lang-pill.active {
+      background: var(--accent-soft);
+      color: var(--accent);
     }
     .icon-btn {
       background: transparent;
@@ -314,6 +408,32 @@
   </style>
 </head>
 <body>
+  <!-- First-Visit Language Gate -->
+  <div class="lang-gate hidden" id="langGate">
+    <div class="lang-gate-box">
+      <div class="lang-gate-logo">UNLOOP<span>.</span></div>
+      <div class="lang-gate-sub">Off the loop. Into the living world.</div>
+      <div class="lang-gate-grid">
+        <button class="lang-gate-btn" onclick="chooseInitialLang('ko')">
+          <span class="native">한국어</span>
+          <span class="code">Korean</span>
+        </button>
+        <button class="lang-gate-btn" onclick="chooseInitialLang('en')">
+          <span class="native">English</span>
+          <span class="code">English</span>
+        </button>
+        <button class="lang-gate-btn" onclick="chooseInitialLang('ja')">
+          <span class="native">日本語</span>
+          <span class="code">Japanese</span>
+        </button>
+        <button class="lang-gate-btn" onclick="chooseInitialLang('zh')">
+          <span class="native">中文</span>
+          <span class="code">Chinese</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div class="layout">
     <aside class="sidebar">
       <div>
@@ -324,29 +444,95 @@
         <div class="brand-sub">Off the loop. Into the living world.</div>
       </div>
 
+      <div class="lang-switcher" id="langSwitcher">
+        <button class="lang-pill" data-lang="ko" onclick="setLang('ko')">KO</button>
+        <button class="lang-pill" data-lang="en" onclick="setLang('en')">EN</button>
+        <button class="lang-pill" data-lang="ja" onclick="setLang('ja')">JP</button>
+        <button class="lang-pill" data-lang="zh" onclick="setLang('zh')">CN</button>
+      </div>
+
       <div class="search-box">
         <input type="text" id="searchInput" placeholder="기사·키워드 통합 검색..." />
       </div>
 
       <div>
-        <div class="nav-section-title">보기 모드</div>
+        <div class="nav-section-title" id="viewModeTitle">보기 모드</div>
         <button class="issue-btn" id="scrapViewBtn" style="width:100%;">
-          <span class="title">★ 내 스크랩북 (<span id="scrapCount">0</span>)</span>
+          <span class="title" id="scrapBtnLabel">★ 내 스크랩북 (<span id="scrapCount">0</span>)</span>
         </button>
       </div>
 
       <div>
-        <div class="nav-section-title">발행 호수 아카이브</div>
+        <div class="nav-section-title" id="archiveTitle">발행 호수 아카이브</div>
         <div class="issue-list" id="issueList"></div>
       </div>
     </aside>
 
     <main class="main" id="mainContent">
-      <div class="empty">매거진을 불러오는 중입니다...</div>
+      <div class="empty">Loading...</div>
     </main>
   </div>
 
   <script>
+    const UI = {
+      ko: {
+        dark: '다크 모드', light: '라이트 모드',
+        search: '기사·키워드 통합 검색...',
+        viewMode: '보기 모드', scrap: '★ 내 스크랩북', archive: '발행 호수 아카이브',
+        all: '전체', save: '☆ 스크랩', saved: '★ 스크랩됨',
+        searchBadge: '통합 검색 결과', searchResult: (q, n) => `"${q}" 검색 결과 (${n}건)`,
+        noSearch: '일치하는 기사가 없습니다.',
+        scrapTitle: (n) => `스크랩한 기사 (${n}건)`,
+        scrapSub: '현재 사용 중인 브라우저에 자동 저장됩니다.',
+        noScrap: '아직 스크랩한 기사가 없습니다. 마음에 드는 기사의 ☆ 스크랩 버튼을 눌러보세요.',
+        linkDefault: '원문 및 영상 보기'
+      },
+      en: {
+        dark: 'Dark', light: 'Light',
+        search: 'Search articles & keywords...',
+        viewMode: 'View', scrap: '★ Scrapbook', archive: 'Issue Archive',
+        all: 'All', save: '☆ Save', saved: '★ Saved',
+        searchBadge: 'SEARCH RESULTS', searchResult: (q, n) => `Results for "${q}" (${n})`,
+        noSearch: 'No matching articles found.',
+        scrapTitle: (n) => `Saved Articles (${n})`,
+        scrapSub: 'Stored locally in your browser.',
+        noScrap: 'No saved articles yet. Click ☆ Save on any piece to keep it here.',
+        linkDefault: 'Read source & watch'
+      },
+      ja: {
+        dark: 'ダーク', light: 'ライト',
+        search: '記事・キーワードを検索...',
+        viewMode: '表示モード', scrap: '★ スクラップブック', archive: 'アーカイブ',
+        all: 'すべて', save: '☆ 保存', saved: '★ 保存済み',
+        searchBadge: '検索結果', searchResult: (q, n) => `「${q}」の検索結果（${n}件）`,
+        noSearch: '一致する記事が見つかりませんでした。',
+        scrapTitle: (n) => `保存した記事（${n}件）`,
+        scrapSub: 'お使いのブラウザに自動保存されます。',
+        noScrap: 'まだ保存した記事がありません。気になる記事の ☆ 保存 を押してみてください。',
+        linkDefault: 'ソース・映像を見る'
+      },
+      zh: {
+        dark: '深色', light: '浅色',
+        search: '搜索文章与关键词...',
+        viewMode: '浏览模式', scrap: '★ 我的收藏夹', archive: '往期归档',
+        all: '全部', save: '☆ 收藏', saved: '★ 已收藏',
+        searchBadge: '搜索结果', searchResult: (q, n) => `“${q}”的搜索结果（${n}篇）`,
+        noSearch: '未找到相关文章。',
+        scrapTitle: (n) => `已收藏文章（${n}篇）`,
+        scrapSub: '自动保存在当前浏览器中。',
+        noScrap: '暂无收藏文章。点击文章右上角的 ☆ 收藏 即可保存。',
+        linkDefault: '查看原文与视频'
+      }
+    };
+
+    const LANG_FILES = {
+      ko: './issues.json',
+      en: './issues_en.json',
+      ja: './issues_ja.json',
+      zh: './issues_zh.json'
+    };
+
+    let currentLang = localStorage.getItem('unloop_lang') || 'ko';
     let issues = [];
     let currentIssueId = null;
     let currentFilter = 'ALL';
@@ -358,14 +544,63 @@
     const savedTheme = localStorage.getItem('unloop_theme') || 'light';
     if (savedTheme === 'dark') {
       document.documentElement.setAttribute('data-theme', 'dark');
-      themeBtn.textContent = '라이트 모드';
     }
+
+    function updateThemeBtnText() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      themeBtn.textContent = isDark ? UI[currentLang].light : UI[currentLang].dark;
+    }
+
     themeBtn.addEventListener('click', () => {
       const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
       document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
       localStorage.setItem('unloop_theme', isDark ? 'light' : 'dark');
-      themeBtn.textContent = isDark ? '다크 모드' : '라이트 모드';
+      updateThemeBtnText();
     });
+
+    function chooseInitialLang(lang) {
+      document.getElementById('langGate').classList.add('hidden');
+      setLang(lang);
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      localStorage.setItem('unloop_lang', lang);
+      document.documentElement.lang = lang;
+      updateUIStatic();
+      loadIssues(lang);
+    }
+
+    function updateUIStatic() {
+      const t = UI[currentLang];
+      updateThemeBtnText();
+      document.getElementById('searchInput').placeholder = t.search;
+      document.getElementById('viewModeTitle').textContent = t.viewMode;
+      document.getElementById('archiveTitle').textContent = t.archive;
+      document.querySelectorAll('.lang-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === currentLang);
+      });
+    }
+
+    function loadIssues(lang) {
+      fetch(LANG_FILES[lang])
+        .then(res => {
+          if (!res.ok) throw new Error('fallback');
+          return res.json();
+        })
+        .catch(() => fetch('./issues.json').then(r => r.json()))
+        .then(data => {
+          issues = data;
+          if (!currentIssueId || !issues.find(i => i.id === currentIssueId)) {
+            currentIssueId = issues.length ? issues[0].id : null;
+          }
+          renderSidebar();
+          renderMain();
+        })
+        .catch(() => {
+          document.getElementById('mainContent').innerHTML = '<div class="empty">issues.json 파일을 불러오지 못했습니다.</div>';
+        });
+    }
 
     function toggleScrap(articleId) {
       if (scraps.includes(articleId)) {
@@ -379,7 +614,8 @@
     }
 
     function renderSidebar() {
-      document.getElementById('scrapCount').textContent = scraps.length;
+      const t = UI[currentLang];
+      document.getElementById('scrapBtnLabel').innerHTML = `${t.scrap} (<span id="scrapCount">${scraps.length}</span>)`;
       const scrapBtn = document.getElementById('scrapViewBtn');
       scrapBtn.classList.toggle('active', showScrapOnly);
 
@@ -418,6 +654,7 @@
     }
 
     function renderArticleCard(a) {
+      const t = UI[currentLang];
       const isSaved = scraps.includes(a.id);
       return `
         <article class="card">
@@ -426,7 +663,7 @@
             <div class="card-top">
               <span class="cat-tag">${a.category}</span>
               <button class="scrap-btn ${isSaved ? 'saved' : ''}" onclick="toggleScrap('${a.id}')">
-                ${isSaved ? '★ 스크랩됨' : '☆ 스크랩'}
+                ${isSaved ? t.saved : t.save}
               </button>
             </div>
             <h2 class="card-title">${a.title}</h2>
@@ -435,13 +672,14 @@
               <strong>DIRECTOR'S NOTE</strong>
               ${a.takeaway}
             </div>
-            ${a.linkUrl ? `<a class="card-link" href="${a.linkUrl}" target="_blank" rel="noopener noreferrer">${a.linkText || '원문 및 영상 보기'} →</a>` : ''}
+            ${a.linkUrl ? `<a class="card-link" href="${a.linkUrl}" target="_blank" rel="noopener noreferrer">${a.linkText || t.linkDefault} →</a>` : ''}
           </div>
         </article>
       `;
     }
 
     function renderMain() {
+      const t = UI[currentLang];
       const main = document.getElementById('mainContent');
 
       if (searchQuery) {
@@ -451,11 +689,11 @@
         );
         main.innerHTML = `
           <div class="issue-header">
-            <span class="badge">통합 검색 결과</span>
-            <h1 class="issue-title">"${searchQuery}" 검색 결과 (${matched.length}건)</h1>
+            <span class="badge">${t.searchBadge}</span>
+            <h1 class="issue-title">${t.searchResult(searchQuery, matched.length)}</h1>
           </div>
           <div class="articles">
-            ${matched.length ? matched.map(renderArticleCard).join('') : '<div class="empty">일치하는 기사가 없습니다.</div>'}
+            ${matched.length ? matched.map(renderArticleCard).join('') : `<div class="empty">${t.noSearch}</div>`}
           </div>
         `;
         return;
@@ -467,11 +705,11 @@
         main.innerHTML = `
           <div class="issue-header">
             <span class="badge">MY SCRAPBOOK</span>
-            <h1 class="issue-title">스크랩한 기사 (${savedArticles.length}건)</h1>
-            <p class="issue-subtitle">현재 사용 중인 브라우저에 자동 저장됩니다.</p>
+            <h1 class="issue-title">${t.scrapTitle(savedArticles.length)}</h1>
+            <p class="issue-subtitle">${t.scrapSub}</p>
           </div>
           <div class="articles">
-            ${savedArticles.length ? savedArticles.map(renderArticleCard).join('') : '<div class="empty">아직 스크랩한 기사가 없습니다. 마음에 드는 기사의 ☆ 스크랩 버튼을 눌러보세요.</div>'}
+            ${savedArticles.length ? savedArticles.map(renderArticleCard).join('') : `<div class="empty">${t.noScrap}</div>`}
           </div>
         `;
         return;
@@ -479,7 +717,7 @@
 
       const issue = issues.find(i => i.id === currentIssueId) || issues[0];
       if (!issue) {
-        main.innerHTML = '<div class="empty">발행된 호수가 없습니다.</div>';
+        main.innerHTML = '<div class="empty">No issues published yet.</div>';
         return;
       }
 
@@ -495,7 +733,7 @@
           ${issue.editorNote ? `<div class="editor-note">${issue.editorNote}</div>` : ''}
         </header>
         <div class="filter-bar">
-          <button class="filter-btn ${currentFilter === 'ALL' ? 'active' : ''}" onclick="setFilter('ALL')">전체 (${issue.articles.length})</button>
+          <button class="filter-btn ${currentFilter === 'ALL' ? 'active' : ''}" onclick="setFilter('ALL')">${t.all} (${issue.articles.length})</button>
           <button class="filter-btn ${currentFilter === 'AI & Creative Tech' ? 'active' : ''}" onclick="setFilter('AI & Creative Tech')">AI & Creative Tech</button>
           <button class="filter-btn ${currentFilter === 'Aesthetic & Storytelling' ? 'active' : ''}" onclick="setFilter('Aesthetic & Storytelling')">Aesthetic & Storytelling</button>
         </div>
@@ -505,17 +743,12 @@
       `;
     }
 
-    fetch('./issues.json')
-      .then(res => res.json())
-      .then(data => {
-        issues = data;
-        if (issues.length) currentIssueId = issues[0].id;
-        renderSidebar();
-        renderMain();
-      })
-      .catch(() => {
-        document.getElementById('mainContent').innerHTML = '<div class="empty">issues.json 파일을 불러오지 못했습니다.</div>';
-      });
+    // Init
+    if (!localStorage.getItem('unloop_lang')) {
+      document.getElementById('langGate').classList.remove('hidden');
+    }
+    updateUIStatic();
+    loadIssues(currentLang);
   </script>
 </body>
 </html>
