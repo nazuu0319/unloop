@@ -1,0 +1,32 @@
+name: UNLOOP Deep Dive
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: '조사할 주제를 입력하세요'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  deep-dive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Generate Deep Dive
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TOPIC: ${{ github.event.inputs.topic }}
+        run: python deep_dive.py
+      - name: Commit and push
+        run: |
+          git config user.name "UNLOOP Bot"
+          git config user.email "bot@unloop.local"
+          git add issues*.json
+          git diff --staged --quiet || git commit -m "Deep Dive: ${{ github.event.inputs.topic }}"
+          git push
