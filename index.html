@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UNLOOP — AI 시대 게임 디렉터의 글로벌 트렌드·미감 매거진</title>
-  <meta name="description" content="알고리즘의 루프를 깨고 살아 숨 쉬는 세계를 만드는 게임 디렉터의 글로벌 트렌드·미감 큐레이션 매거진" />
-  <meta property="og:title" content="UNLOOP — 글로벌 트렌드·미감 큐레이션 매거진" />
-  <meta property="og:description" content="AI 기술과 대체 불가능한 미감(Taste)을 기록하는 디지털 웹 매거진" />
+  <title>UNLOOP — Off the loop. Into the living world.</title>
+  <meta name="description" content="Off the loop. Into the living world." />
+  <meta property="og:title" content="UNLOOP." />
+  <meta property="og:description" content="Off the loop. Into the living world." />
   <meta property="og:type" content="website" />
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
   <style>
@@ -41,7 +41,7 @@
       font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.65;
+      line-height: 1.7;
       transition: background 0.2s, color 0.2s;
       -webkit-font-smoothing: antialiased;
     }
@@ -50,7 +50,6 @@
       grid-template-columns: 280px 1fr;
       min-height: 100vh;
     }
-    /* Sidebar */
     .sidebar {
       background: var(--surface);
       border-right: 1px solid var(--border);
@@ -78,7 +77,8 @@
     .brand-sub {
       font-size: 12px;
       color: var(--text-muted);
-      margin-top: 4px;
+      margin-top: 6px;
+      letter-spacing: 0.01em;
     }
     .icon-btn {
       background: transparent;
@@ -148,7 +148,6 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
-    /* Main */
     .main {
       padding: 40px clamp(20px, 5vw, 72px) 80px;
       max-width: 980px;
@@ -184,9 +183,10 @@
     }
     .editor-note {
       background: var(--surface);
-      padding: 14px 18px;
+      padding: 16px 20px;
       border-radius: 14px;
-      font-size: 14px;
+      font-size: 14.5px;
+      line-height: 1.75;
       color: var(--text);
     }
     .filter-bar {
@@ -225,12 +225,12 @@
     }
     .card-img {
       width: 100%;
-      height: 240px;
+      height: 260px;
       object-fit: cover;
       display: block;
       background: var(--surface);
     }
-    .card-body { padding: 24px; }
+    .card-body { padding: 26px; }
     .card-top {
       display: flex;
       justify-content: space-between;
@@ -266,24 +266,26 @@
       margin-bottom: 12px;
     }
     .card-summary {
-      font-size: 15.5px;
+      font-size: 15px;
       color: var(--text);
-      margin-bottom: 18px;
+      margin-bottom: 20px;
+      line-height: 1.7;
     }
     .takeaway {
       background: var(--takeaway-bg);
       border-left: 3px solid var(--accent);
-      padding: 14px 16px;
+      padding: 16px 18px;
       border-radius: 0 12px 12px 0;
       font-size: 14.5px;
+      line-height: 1.8;
       margin-bottom: 18px;
     }
     .takeaway strong {
       display: block;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--accent);
-      margin-bottom: 4px;
-      letter-spacing: 0.03em;
+      margin-bottom: 6px;
+      letter-spacing: 0.06em;
     }
     .card-link {
       display: inline-flex;
@@ -319,7 +321,7 @@
           <div class="brand-logo">UNLOOP<span>.</span></div>
           <button class="icon-btn" id="themeBtn">다크 모드</button>
         </div>
-        <div class="brand-sub">AI 시대 게임 디렉터의 글로벌 트렌드·미감 매거진</div>
+        <div class="brand-sub">Off the loop. Into the living world.</div>
       </div>
 
       <div class="search-box">
@@ -430,7 +432,7 @@
             <h2 class="card-title">${a.title}</h2>
             <p class="card-summary">${a.summary}</p>
             <div class="takeaway">
-              <strong>DIRECTOR'S TAKEAWAY</strong>
+              <strong>DIRECTOR'S NOTE</strong>
               ${a.takeaway}
             </div>
             ${a.linkUrl ? `<a class="card-link" href="${a.linkUrl}" target="_blank" rel="noopener noreferrer">${a.linkText || '원문 및 영상 보기'} →</a>` : ''}
